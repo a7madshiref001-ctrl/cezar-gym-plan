@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>سيزر جيم — الخطة والنظام اللي هنمشي عليه</title>
+<style>
+  :root{
+    --bg:#0A0B0D;
+    --bg2:#0F1114;
+    --card:#14161B;
+    --card2:#191C22;
+    --line:#262A32;
+    --line2:#33373F;
+    --green:#8DC63F;
+    --green-bright:#ADE94E;
+    --green-deep:#6FA22B;
+    --ink:#0A0B0D;
+    --text:#EAEDF1;
+    --muted:#878F9A;
+    --red:#FF5A5F;
+    --blue:#4FA8FF;
+    --purple:#B388FF;
+    --orange:#FFB23F;
+    --radius:20px;
+    --maxw:880px;
+    --font:"Tahoma","Segoe UI",Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);color:var(--text);font-family:var(--font);
+    font-size:17px;line-height:1.9;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+    background-image:
+      radial-gradient(900px 500px at 100% -8%,rgba(141,198,63,.10),transparent 55%),
+      radial-gradient(700px 480px at -10% 30%,rgba(141,198,63,.05),transparent 55%);
+    background-attachment:fixed;
+  }
+  /* grain overlay */
+  body::after{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:.045;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+  ::selection{background:var(--green);color:#0a0b0d}
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px}
+  h1,h2,h3{line-height:1.3;color:#fff;font-weight:900;letter-spacing:-.01em}
+  p{margin:.45em 0}
+  .green{color:var(--green)}
+  b{color:#fff}
+
+  /* progress */
+  #bar{position:fixed;top:0;right:0;height:3px;width:0;background:linear-gradient(90deg,var(--green),var(--green-bright));z-index:10000;transition:width .12s linear}
+
+  /* ===== read-first notice ===== */
+  #notice{position:sticky;top:0;z-index:200;background:linear-gradient(90deg,var(--green),var(--green-deep));
+    color:#0a0b0d;font-weight:800;font-size:.95rem;text-align:center;padding:11px 44px 11px 16px;position:relative}
+  #notice .close{position:absolute;left:12px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.18);
+    border:none;color:#0a0b0d;width:26px;height:26px;border-radius:50%;font-weight:900;cursor:pointer;font-size:1rem}
+  #notice.hidden{display:none}
+
+  .kicker{display:inline-flex;align-items:center;gap:8px;color:var(--green);font-weight:800;font-size:.8rem;
+    letter-spacing:.04em;background:rgba(141,198,63,.10);border:1px solid rgba(141,198,63,.28);
+    padding:6px 14px;border-radius:999px}
+  .idx{font-family:var(--font);font-weight:900;font-size:.8rem;color:var(--green);
+    border:1px solid var(--green-deep);border-radius:8px;padding:2px 8px}
+
+  /* ===== HERO ===== */
+  header{position:relative;padding:48px 0 56px;overflow:hidden;border-bottom:1px solid var(--line)}
+  .plates{position:absolute;top:-40px;left:-60px;display:flex;gap:14px;transform:rotate(-18deg);opacity:.5;pointer-events:none}
+  .plates span{width:18px;border-radius:6px;background:linear-gradient(180deg,var(--green),transparent)}
+  .plates span:nth-child(1){height:160px}.plates span:nth-child(2){height:240px}
+  .plates span:nth-child(3){height:300px}.plates span:nth-child(4){height:200px}
+  header .wrap{text-align:center}
+  .hero-logo{display:flex;justify-content:center;margin-bottom:34px;position:relative;z-index:2}
+  .logo-badge{width:min(390px,88vw);padding:9px;border-radius:24px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+    background:linear-gradient(145deg,rgba(141,198,63,.18),rgba(15,17,20,.92));
+    border:1px solid rgba(173,233,78,.55);
+    box-shadow:0 0 0 1px rgba(141,198,63,.12),0 0 42px rgba(141,198,63,.18),0 18px 42px rgba(0,0,0,.65)}
+  .logo-badge img{width:100%;height:auto;object-fit:contain;display:block;border-radius:16px;
+    filter:drop-shadow(0 8px 18px rgba(141,198,63,.18))}
+
+  header h1{font-size:clamp(1.9rem,5.4vw,3rem);line-height:1.32;margin:0 auto;max-width:24ch;position:relative;z-index:2}
+  header h1 .hl{color:var(--green);position:relative}
+
+  /* reveal animation */
+  .rise{opacity:0;transform:translateY(24px);animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards}
+  @keyframes rise{to{opacity:1;transform:none}}
+  .d1{animation-delay:.05s}.d2{animation-delay:.18s}.d3{animation-delay:.32s}.d4{animation-delay:.46s}
+
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity .6s ease,transform .6s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  /* ===== sections ===== */
+  section{padding:54px 0;position:relative}
+  section + section{border-top:1px solid rgba(255,255,255,.05)}
+  .head{display:flex;align-items:center;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+  .sec-title{font-size:clamp(1.5rem,4vw,2rem);margin:8px 0 6px}
+  .sec-sub{color:var(--muted);margin-bottom:28px;font-size:1.05rem;max-width:56ch}
+  .small{font-size:.86rem;color:var(--muted);font-style:italic}
+
+  /* read-first card */
+  .readfirst{background:linear-gradient(135deg,rgba(141,198,63,.10),var(--card));border:1px solid var(--green-deep);
+    border-radius:var(--radius);padding:24px 26px;display:flex;gap:18px;align-items:flex-start}
+  .readfirst .big{font-size:2.2rem;line-height:1}
+  .readfirst h3{font-size:1.2rem;margin-bottom:4px}
+  .readfirst p{color:#cdd3da;font-size:.98rem}
+  .readfirst em{color:var(--green);font-style:normal;font-weight:800}
+
+  /* problem box */
+  .problem-box{background:linear-gradient(135deg,#241516,var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:30px 28px}
+  .problem-box .q{font-size:clamp(1.2rem,3vw,1.55rem);color:#fff;font-weight:900;line-height:1.55;margin-bottom:14px}
+  .problem-box p{color:#cdd3da}
+  .problem-box .ex{margin-top:16px;background:var(--bg);border:1px dashed var(--green-deep);border-radius:12px;padding:14px 16px;color:#cfe6a8;font-size:1rem;font-weight:600}
+
+  /* goals / cards */
+  .goals{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .goal{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px;
+    position:relative;overflow:hidden;transition:transform .25s,border-color .25s}
+  .goal::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--green);transform:scaleY(0);transform-origin:bottom;transition:transform .3s}
+  .goal:hover{transform:translateY(-5px);border-color:var(--line2)}
+  .goal:hover::before{transform:scaleY(1)}
+  .goal .ic{width:54px;height:54px;border-radius:15px;background:rgba(141,198,63,.12);display:flex;align-items:center;justify-content:center;margin-bottom:14px;font-size:1.6rem}
+  .goal h3{font-size:1.18rem;margin-bottom:6px}
+  .goal p{color:var(--muted);font-size:.96rem}
+  .goal .tag{color:var(--green);font-weight:800;font-size:.85rem;margin-top:10px;display:block}
+
+  /* benefits */
+  .benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .ben{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 20px;transition:transform .25s,background .25s}
+  .ben:hover{transform:translateY(-5px);background:var(--card2)}
+  .ben .e{font-size:2rem;display:block;margin-bottom:12px}
+  .ben h3{font-size:1.08rem;margin-bottom:5px}
+  .ben p{color:var(--muted);font-size:.92rem;line-height:1.7}
+
+  /* roadmap overview */
+  .rmap{display:flex;flex-direction:column;gap:10px}
+  .rmap-item{display:flex;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;transition:transform .2s,border-color .2s}
+  .rmap-item:hover{transform:translateX(-6px);border-color:var(--green)}
+  .rmap-item .rn{flex-shrink:0;width:40px;height:40px;border-radius:11px;background:rgba(141,198,63,.14);color:var(--green);font-weight:900;font-size:1.05rem;display:flex;align-items:center;justify-content:center;border:1px solid var(--green-deep)}
+  .rmap-item .rt{font-weight:800;color:#fff;font-size:1.02rem;line-height:1.4}
+  .rmap-item .rt span{display:block;color:var(--muted);font-weight:600;font-size:.86rem;margin-top:1px}
+
+  /* phase mini-example */
+  .example-mini{background:rgba(141,198,63,.07);border-right:3px solid var(--green);border-radius:0 12px 12px 0;padding:13px 16px;margin-top:18px}
+  .example-mini .ttl{color:var(--green);font-weight:800;font-size:.85rem;margin-bottom:3px}
+  .example-mini .tx{color:#dfe3e8;font-size:.95rem;line-height:1.7}
+  .example-mini b{color:#fff}
+
+  /* pillars */
+  .pillars{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+  .pillar{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--line2);border-radius:14px;padding:18px 13px;text-align:center;transition:transform .2s}
+  .pillar:hover{transform:translateY(-5px)}
+  .pillar .pe{font-size:1.6rem;display:block;margin-bottom:8px}
+  .pillar h3{font-size:.96rem;margin-bottom:4px}
+  .pillar .pct2{display:block;color:var(--green);font-weight:900;font-size:.92rem;margin-bottom:6px}
+  .pillar p{color:var(--muted);font-size:.8rem;line-height:1.6}
+  .pillar.t1{border-top-color:var(--green)}
+  .pillar.t2{border-top-color:var(--blue)}
+  .pillar.t3{border-top-color:var(--purple)}
+  .pillar.t4{border-top-color:var(--orange)}
+  .pillar.t5{border-top-color:var(--red)}
+
+  /* steps */
+  .steps{display:flex;flex-direction:column;gap:14px}
+  .step{display:flex;gap:18px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;transition:transform .2s,border-color .2s}
+  .step:hover{transform:translateX(-6px);border-color:var(--green-deep)}
+  .step .n{flex-shrink:0;width:46px;height:46px;border-radius:13px;background:var(--green);color:#0a0b0d;font-weight:900;font-size:1.3rem;display:flex;align-items:center;justify-content:center}
+  .step h3{font-size:1.12rem;margin-bottom:3px}
+  .step p{color:var(--muted);font-size:.96rem}
+
+  /* framework example */
+  .fw-example{background:var(--bg);border:1px dashed var(--green-deep);border-radius:14px;padding:18px 20px;margin-top:18px}
+  .fw-example h4{color:var(--green);font-size:1rem;margin-bottom:8px}
+  .fw-example .fw-row{font-size:.95rem;color:#cdd3da;margin:4px 0}
+  .fw-example .fw-row b{color:#fff}
+
+  /* timeline 90 day */
+  .timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .month{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 20px;transition:transform .2s,border-color .2s}
+  .month:hover{transform:translateY(-5px);border-color:var(--green)}
+  .month .mh{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .month .mn{width:42px;height:42px;border-radius:12px;background:var(--green);color:#0a0b0d;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.92rem;text-align:center;line-height:1.1}
+  .month .mt{font-weight:800;color:#fff;font-size:1.02rem;line-height:1.3}
+  .month ul{list-style:none;display:flex;flex-direction:column;gap:9px}
+  .month li{color:#cdd3da;font-size:.92rem;padding-right:18px;position:relative;line-height:1.6}
+  .month li::before{content:"◂";position:absolute;right:0;color:var(--green)}
+
+  /* idea bank */
+  .cat-head{display:flex;align-items:center;gap:12px;margin:34px 0 14px}
+  .cat-head .cb{flex-shrink:0;width:34px;height:34px;border-radius:9px;background:rgba(141,198,63,.14);color:var(--green);font-weight:900;display:flex;align-items:center;justify-content:center;border:1px solid var(--green-deep)}
+  .cat-head h3{font-size:1.15rem}
+  .cat-head .ln{flex:1;height:1px;background:var(--line)}
+  .bank{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .bcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:7px;transition:transform .2s,border-color .2s}
+  .bcard:hover{transform:translateY(-4px);border-color:var(--green)}
+  .bcard .bt{display:flex;align-items:flex-start;gap:8px;justify-content:space-between}
+  .bcard h4{font-size:1rem;color:#fff;line-height:1.4}
+  .bcard .fmt{font-size:.68rem;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap;background:rgba(141,198,63,.12);color:var(--green);flex-shrink:0}
+  .bcard .hk{color:#dfe3e8;font-size:.9rem;line-height:1.6}
+  .bcard .wy{color:#9aa3ad;font-size:.84rem;line-height:1.6}
+  .bcard .wy b{color:#cfe6a8}
+
+  /* divider */
+  .divider{text-align:center;padding:14px 0 0}
+  .divider span{display:inline-block;background:var(--card);border:1px solid var(--green-deep);color:var(--green);font-weight:800;padding:11px 28px;border-radius:999px;font-size:.98rem}
+
+  /* compare */
+  .intro-compare{background:var(--card);border:1px dashed var(--line2);border-radius:var(--radius);
+    padding:24px;margin-bottom:28px;text-align:center;font-size:1.1rem;color:#dfe3e8}
+  .intro-compare b{color:var(--green)}
+  .compare-note{text-align:center;color:#dfe3e8;font-weight:800;font-size:1rem;margin:-8px 0 22px}
+  .compare-note b{color:var(--green)}
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:20px;position:relative;align-items:start}
+  .vs{position:absolute;top:50%;right:50%;transform:translate(50%,-50%);z-index:6;width:54px;height:54px;border-radius:50%;
+    background:var(--green);color:#0a0b0d;font-weight:900;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 0 7px var(--bg),0 6px 20px rgba(0,0,0,.5);font-size:1.05rem}
+  .col{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+  .col.good{border:2px solid var(--green);box-shadow:0 0 50px rgba(141,198,63,.14)}
+  .col-head{padding:16px 18px;font-weight:800;font-size:1.05rem;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .col.bad .col-head{background:#23252b;color:#cfd3d9}
+  .col.good .col-head{background:rgba(141,198,63,.15);color:var(--green)}
+  .badge{font-size:.7rem;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap}
+  .badge.muted{background:#3a3d45;color:#aeb3bb}
+  .badge.win{background:var(--green);color:#0a0b0d}
+  .col-body{padding:18px;display:flex;flex-direction:column;gap:14px;flex:1}
+  .shot{position:relative;width:100%;border-radius:12px;overflow:hidden;background:#0c0c0e;border:1px solid #3a3d45;display:flex;align-items:center;justify-content:center}
+  .shot img{width:100%;height:auto;object-fit:contain;display:block}
+  .shot-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#7d828b;font-weight:700;padding:18px;gap:6px}
+  .shot-ph small{font-weight:500;color:#5e636b;font-size:.8rem;line-height:1.6}
+  .shot-ph .cam{font-size:2rem}
+  .eng{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .eng .lbl{font-size:.8rem;font-weight:700;margin-bottom:10px}
+  .eng.bad .lbl{color:#ff8a8d}.eng.good .lbl{color:var(--green)}
+  .eng .row{display:flex;flex-wrap:wrap;gap:8px}
+  .pill{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:.85rem;display:flex;align-items:center;gap:6px}
+  .pill .fill{display:inline-block;min-width:32px;height:17px;background:#33353d;border-radius:5px}
+  .eng.good .pill{border-color:rgba(141,198,63,.4)}.eng.good .pill b{color:var(--green)}
+  .up{color:var(--green);font-weight:900}
+  .cmt{font-size:.92rem;line-height:1.7;color:#c4c9d0;background:var(--bg);border-radius:10px;padding:12px 14px}
+  .col.good .cmt{color:#d6e7bd}
+
+  /* weaknesses */
+  .weak{display:flex;flex-direction:column;gap:12px}
+  .witem{background:var(--card);border:1px solid var(--line);border-right:3px solid var(--red);border-radius:14px;
+    padding:18px 20px;transition:transform .2s}
+  .witem:hover{transform:translateX(-6px)}
+  .witem b{display:block;color:#fff;margin-bottom:3px;font-size:1.05rem}
+  .witem span{color:var(--muted);font-size:.95rem}
+  .fix{background:rgba(141,198,63,.08);border:1px solid rgba(141,198,63,.25);border-radius:14px;padding:16px 20px;margin-top:18px;color:#cfe6a8;font-weight:600}
+
+  /* personal branding */
+  .pb{background:linear-gradient(135deg,#1b2415,var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:32px 28px}
+  .pb .q{font-size:clamp(1.2rem,3vw,1.5rem);color:#fff;font-weight:900;line-height:1.5;margin-bottom:12px}
+  .pb p{color:#cdd3da}
+  .pb .ex{margin-top:16px;background:var(--bg);border:1px dashed var(--green-deep);border-radius:12px;padding:14px 16px;color:#cfe6a8;font-size:.97rem}
+
+  /* what I do chips */
+  .chips{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-weight:700;font-size:.95rem;display:flex;align-items:center;gap:8px;transition:.2s}
+  .chip:hover{border-color:var(--green);color:var(--green);transform:translateY(-3px)}
+  .chip .d{width:7px;height:7px;border-radius:50%;background:var(--green)}
+
+  /* team */
+  .team-box{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px 26px}
+  .team-box .lead-line{font-size:1.12rem;color:#fff;font-weight:800;margin-bottom:8px;line-height:1.6}
+  .team-box p{color:#cdd3da}
+  .team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0 6px}
+  .tcard{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:20px 16px;text-align:center;transition:transform .2s,border-color .2s}
+  .tcard:hover{transform:translateY(-5px);border-color:var(--green)}
+  .tcard .e{font-size:2.1rem;display:block;margin-bottom:8px}
+  .tcard h3{font-size:1.05rem;margin-bottom:3px}
+  .tcard p{color:var(--muted);font-size:.88rem;line-height:1.6}
+  .team-note{margin-top:18px;background:rgba(141,198,63,.08);border-right:3px solid var(--green);border-radius:0 12px 12px 0;padding:14px 18px;color:#cfe6a8;font-size:.96rem}
+
+  /* conclusion */
+  .conclusion{text-align:center;background:
+    radial-gradient(600px 300px at 50% 0%,rgba(141,198,63,.14),transparent 60%),
+    linear-gradient(135deg,#1b2415,#101216);
+    border:1px solid var(--green-deep);border-radius:var(--radius);padding:48px 28px}
+  .conclusion h2{font-size:clamp(1.6rem,4.5vw,2.2rem);margin-bottom:14px}
+  .conclusion p{font-size:1.12rem;color:#d7dce2;max-width:48ch;margin:0 auto 6px}
+  .stamp{display:inline-block;margin-top:22px;background:var(--green);color:#0a0b0d;font-weight:900;padding:13px 30px;border-radius:999px;font-size:1.08rem;box-shadow:0 8px 26px rgba(141,198,63,.25)}
+  .sign{margin-top:22px;color:var(--muted);font-size:.95rem}
+  .sign b{color:#fff}
+
+  footer{text-align:center;color:#5e636b;font-size:.82rem;padding:30px 0 44px}
+
+  /* ===== MOBILE ===== */
+  @media(max-width:760px){
+    body{font-size:16px}
+    .goals,.benefits,.team-grid,.pillars,.timeline,.bank{grid-template-columns:1fr}
+    .pillars{grid-template-columns:1fr 1fr}
+    .compare{grid-template-columns:1fr;gap:50px}
+    .vs{top:auto;bottom:-37px;right:50%}
+    .compare .col.good{order:-1}
+    .plates{opacity:.3;left:-90px}
+    .step{gap:14px}
+  }
+</style>
+</head>
+<body>
+<div id="bar"></div>
+
+<div id="notice">
+  📌 اقرا الرسالة دي لآخرها بالراحة — دي <u>النظام الكامل</u> اللي هنشتغل بيه، خطوة بخطوة.
+  <button class="close" onclick="document.getElementById('notice').classList.add('hidden')" aria-label="إغلاق">✕</button>
+</div>
+
+<!-- ============ HERO ============ -->
+<header>
+  <div class="plates"><span></span><span></span><span></span><span></span></div>
+  <div class="wrap">
+    <div class="hero-logo rise d1">
+      <div class="logo-badge">
+        <img src="cezar-header-logo.png" alt="Cezar Gym" onerror="this.parentElement.innerHTML='<span style=&quot;color:#fff;font-weight:900;font-size:1.4rem;text-align:center;padding:30px&quot;>CEZAR GYM</span>'"/>
+      </div>
+    </div>
+
+    <h1 class="rise d2">دي مش تصاميم… دي <span class="hl">خطة تسويقية كاملة</span> عشان نقدر نوصل للعميل بجد، مش مجرد صورتين حلوين.</h1>
+  </div>
+</header>
+
+<!-- ============ READ FIRST ============ -->
+<section>
+  <div class="wrap">
+    <div class="readfirst reveal">
+      <div class="big">🧐</div>
+      <div>
+        <h3>قبل ما تبدأ — اقراها كلها بهدوء</h3>
+        <p>الرسالة مقسومة جزئين: <em>الأول</em> = النظام اللي هنشتغل بيه (المراحل بالترتيب)، و<em>التاني</em> = بنك أفكار جاهزة + تفاصيل إضافية. ركّز في «السطور الصغيرة» تحت كل جزء — دي اللي بتشرح «ليه» بنعمل كده.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ المشكلة الحقيقية ============ -->
+<section>
+  <div class="wrap">
+    <div class="head reveal"><span class="kicker">نبدأ من هنا</span></div>
+    <h2 class="sec-title reveal">الناس بتشترك في الجيم ليه أصلاً؟</h2>
+    <p class="sec-sub reveal">لو فهمنا الإجابة دي صح، كل اللي بعدها بيترتّب لوحده.</p>
+    <div class="problem-box reveal">
+      <div class="q">«الناس مش بتدخل الجيم عشان الأجهزة… بتدخل عشان <span class="green">الخوف من الفشل</span>، وعشان محتاجة حد تثق فيه يصدّقها إنها <span class="green">هتتغير</span>.»</div>
+      <p>العميل قبل ما يشترك دماغه مليانة خوف: «هينفع معايا؟ هكمّل ولا هبطّل بعد أسبوع؟ هيبصّ عليّا حد أو يتريّق؟». واللي بيكسّر الخوف ده حاجة واحدة بس: <b>الثقة</b>.</p>
+      <div class="ex">🌉 الثقة هي الجسر بين «مهتم» و«مشترك فعلاً». وكل اللي جاي في الرسالة دي هدفه حاجة واحدة: نبني الثقة دي خطوة بخطوة، لحد ما قرار الاشتراك يبقى سهل.</div>
+    </div>
+    <p class="small reveal" style="margin-top:16px">السطر الصغير: إحنا مش بنبيع حديد ومراتب — بنبيع «إحساس إن سيزر هيوصلك لنتيجة وانت مرتاح ومحترَم». ده اللي بيخلّي حد يدفع… ويفضل.</p>
+  </div>
+</section>
+
+<!-- ============ البروسيس overview ============ -->
+<section>
+  <div class="wrap">
+    <div class="head reveal"><span class="kicker">الخطة كاملة</span></div>
+    <h2 class="sec-title reveal">هنشتغل إزاي؟ — الخطة في 7 خطوات</h2>
+    <p class="sec-sub reveal">عشان تبقى عارف إحنا هنعمل إيه من غير عشوائية، دي الخطة كلها قدامك في 7 خطوات واضحة. وتحت هنشرح كل خطوة ببساطة.</p>
+    <div class="rmap">
+      <div class="rmap-item reveal"><div class="rn">1</div><div class="rt">أنواع المحتوى الأساسية <span>هنحدد 5 أنواع ثابتة ونوزّع بينها كل البوستات والريلز</span></div></div>
+      <div class="rmap-item reveal"><div class="rn">2</div><div class="rt">محتوى من أعضاء الجيم <span>نخلّي الأعضاء يشاركوا تجربتهم ويسوّقوا لسيزر بشكل طبيعي</span></div></div>
+      <div class="rmap-item reveal"><div class="rn">3</div><div class="rt">المحتوى الحقيقي أهم من المثالي <span>نصوّر ناس ومواقف حقيقية عشان نبني ثقة أقوى</span></div></div>
+      <div class="rmap-item reveal"><div class="rn">4</div><div class="rt">تجارب ونتايج حقيقية <span>نعرض أرقام ونتايج وآراء أعضاء تثبت إن سيزر بيعمل فرق</span></div></div>
+      <div class="rmap-item reveal"><div class="rn">5</div><div class="rt">الفيديوهات القصيرة <span>نعمل ريلز تشد الانتباه وتوصلنا لناس جديدة</span></div></div>
+      <div class="rmap-item reveal"><div class="rn">6</div><div class="rt">التواصل الشخصي <span>نكلّم كل عضو حسب هدفه واحتياجه</span></div></div>
+      <div class="rmap-item reveal"><div class="rn">7</div><div class="rt">نظام ترشيح الأصحاب <span>كل عضو يرشّح صاحبه، والاتنين يستفيدوا، والجمهور يكبر</span></div></div>
+    </div>
+    <p class="small reveal" style="margin-top:16px">ملحوظة: الخطوات دي مش لازم تتنفّذ واحدة ورا التانية — هنشتغل على أكتر من خطوة في نفس الوقت، وكل خطوة هتساعدنا نبني ثقة ونحوّل الاهتمام لاشتراكات.</p>
+  </div>
+</section>
+
+<!-- ============ مرحلة 1 — Content Pillars ============ -->
+<section>
+  <div class="wrap">
+    <div class="head reveal"><span class="idx">01</span><span class="kicker">المرحلة الأولى · أنواع المحتوى</span></div>
+    <h2 class="sec-title reveal">هننوّع المحتوى — عشان ماننشرش عشوائي</h2>
+    <p class="sec-sub reveal">هنقسم المحتوى لـ5 أنواع ثابتة. كده الصفحة هتفضل متنوعة ومفيدة، ومش كل اللي عليها عروض وبيع.</p>
+    <div class="pillars">
+      <div class="pillar t1 reveal"><span class="pe">🏆</span><h3>نتايج الأعضاء</h3><span class="pct2">~25%</span><p>صور قبل وبعد وقصص حقيقية تثبت إن التمرين في سيزر بيجيب نتيجة.</p></div>
+      <div class="pillar t2 reveal"><span class="pe">🎓</span><h3>نصايح مفيدة</h3><span class="pct2">~30%</span><p>نصايح في التمرين والأكل تخلّي الناس تثق في خبرة الكباتن.</p></div>
+      <div class="pillar t3 reveal"><span class="pe">🎬</span><h3>كواليس الجيم</h3><span class="pct2">~20%</span><p>نشوف التجهيز والتمرين والجو الحقيقي جوّه المكان.</p></div>
+      <div class="pillar t4 reveal"><span class="pe">🤝</span><h3>أعضاء سيزر</h3><span class="pct2">~15%</span><p>تحديات وتكريم ولحظات جماعية تخلّي العضو يحس إنه وسط عيلة.</p></div>
+      <div class="pillar t5 reveal"><span class="pe">🔴</span><h3>عروض واشتراكات</h3><span class="pct2">~10%</span><p>نعرض الأسعار والخصومات، بس من غير ما الصفحة كلها تبقى إعلانات.</p></div>
+    </div>
+    <div class="example-mini reveal">
+      <div class="ttl">💡 مثال سريع</div>
+      <div class="tx">مثلاً نعمل ريل بعنوان <b>«3 أخطاء ممكن تكون سبب وجع ركبتك»</b>. الكابتن يشرحهم في 30 ثانية، والناس تحفظ الفيديو وتبعته لأي حد عنده نفس المشكلة.</div>
+    </div>
+    <p class="small reveal" style="margin-top:16px">الخلاصة هنا: العروض هتبقى جزء صغير من الصفحة. أغلب المحتوى هيفيد الناس ويبني ثقتهم، ولما ننزل عرض هيبقوا مستعدين يهتموا بيه.</p>
+  </div>
+</section>
+
+<!-- ============ مرحلة 2 — UGC ============ -->
+<section>
+  <div class="wrap">
+    <div class="head reveal"><span class="idx">02</span><span class="kicker">المرحلة الثانية · محتوى الأعضاء</span></div>
+    <h2 class="sec-title reveal">نخلّي أعضاء الجيم يتكلموا عن تجربتهم</h2>
+    <p class="sec-sub reveal">كلام عضو جرّب المكان بنفسه أقوى من أي إعلان بنقوله عن نفسنا، لأن الناس بتصدق تجربة شخص حقيقي.</p>
+    <div class="steps">
+      <div class="step reveal"><div class="n">1</div><div><h3>هاشتاج ثابت لسيزر</h3><p>نعمل هاشتاج زي <b>#جوايا_محارب</b> أو <b>#لحظتي_في_سيزر</b>، وكل عضو ينزل حاجة من الجيم يستخدمه.</p></div></div>
+      <div class="step reveal"><div class="n">2</div><div><h3>يعملوا إشارة لحساب سيزر</h3><p>نشجّع الأعضاء يذكروا حساب سيزر في البوستات والستوري، عشان أصحابهم يشوفوا الجيم ويتعرفوا عليه.</p></div></div>
+      <div class="step reveal"><div class="n">3</div><div><h3>نشارك محتواهم ونشكرهم</h3><p>ننزل صورهم وفيديوهاتهم على صفحة سيزر ونشكرهم بالاسم، فيحسوا بالتقدير ويتشجعوا يشاركوا تاني.</p></div></div>
+      <div class="step reveal"><div class="n">4</div><div><h3>تحدي كل شهر</h3><p>نعمل تحدي بجايزة زي شهر مجاني، فيشارك أعضاء كتير بفيديوهات حقيقية من الجيم.</p></div></div>
+    </div>
+    <div class="example-mini reveal">
+      <div class="ttl">💡 مثال سريع</div>
+      <div class="tx">في مسابقة <b>«#لحظتي_في_سيزر»</b>، كل عضو يصوّر أحلى لحظة ليه في الجيم، وصاحب أحسن فيديو ياخد شهر مجاني. كده بنكسب فيديوهات حقيقية وبنوصل لأصحاب كل واحد شارك.</div>
+    </div>
+    <p class="small reveal" style="margin-top:16px">الخلاصة هنا: كل عضو يشارك حاجة من سيزر بيوصل اسم الجيم لأصحابه من غير تكلفة، وكلامه بيبقى مقنع لأنه نابع من تجربة حقيقية.</p>
+  </div>
+</section>
+
+<!-- ============ مرحلة 3 — الأصالة ============ -->
+<section>
+  <div class="wrap">
+    <div class="head reveal"><span class="idx">03</span><span class="kicker">المرحلة الثالثة · المحتوى الحقيقي</span></div>
+    <h2 class="sec-title reveal">الناس عايزة تشوف الحقيقة… مش صور مثالية بس</h2>
+    <p class="sec-sub reveal">الصور المصممة لوحدها بقت بتتكرر في كل الصفحات. اللي بيشد الناس فعلًا هو تمرين حقيقي، ضحكة عفوية، تعب وإنجاز واضح.</p>
+    <div class="goals">
+      <div class="goal reveal"><div class="ic">💪</div><h3>تمرين حقيقي مش تمثيل</h3><p>فيديو للكابتن وهو بيتمرن وبيتعب فعلًا أقوى من بوستر شكله مثالي ومفيهوش روح.</p></div>
+      <div class="goal reveal"><div class="ic">🏠</div><h3>جو الجيم زي ما هو</h3><p>صوت الحديد والكباتن والأعضاء وهما بيتمرنوا يورّي الناس إن المكان فيه حركة وحياة.</p></div>
+      <div class="goal reveal"><div class="ic">😅</div><h3>لحظات عفوية</h3><p>غلطة بسيطة أو ضحكة أو فرحة بعد تمرين صعب بتقرّب الناس من الجيم أكتر.</p></div>
+      <div class="goal reveal"><div class="ic">🎙️</div><h3>نتكلم بطريقتنا الطبيعية</h3><p>نستخدم كلام بسيط شبه كلام الناس في بني سويف، من غير جمل إعلانية مصطنعة.</p></div>
+    </div>
+    <div class="example-mini reveal">
+      <div class="ttl">💡 مثال سريع</div>
+      <div class="tx"><b>«يوم في حياة كابتن سيزر»</b>: نصوّر بالموبايل من أول اليوم لآخر حصة، ونورّي الناس يوم الكابتن الحقيقي من غير مبالغة في المونتاج.</div>
+    </div>
+    <p class="small reveal" style="margin-top:16px">الخلاصة هنا: هنحافظ على جودة الصورة، بس مش هنخلي كل حاجة متصنعة. المحتوى الطبيعي بيخلّي الناس تصدقنا وتثق فينا.</p>
+  </div>
+</section>
+
+<!-- ============ مرحلة 4 — Social Proof ============ -->
+<section>
+  <div class="wrap">
+    <div class="head reveal"><span class="idx">04</span><span class="kicker">المرحلة الرابعة · تجارب ونتايج حقيقية</span></div>
+    <h2 class="sec-title reveal">نورّي الناس إن فيه أعضاء جرّبوا وحققوا نتيجة</h2>
+    <p class="sec-sub reveal">الشخص المتردد بيطمن لما يشوف ناس شبهه اشتركوا ومبسوطين. عشان كده هنستخدم الأرقام والنتايج وآراء الأعضاء بدل ما نكتفي بكلام عن نفسنا.</p>
+    <div class="goals">
+      <div class="goal reveal"><div class="ic">🔢</div><h3>أرقام واضحة</h3><p>نقول مثلًا: «أكتر من 200 عضو بيتمرنوا معانا» أو «عملنا كذا حصة الشهر ده».</p></div>
+      <div class="goal reveal"><div class="ic">🗣️</div><h3>الأعضاء يحكوا بنفسهم</h3><p>نصوّر عضو وهو بيحكي تجربته بطريقته، بدل ما نكتب كلام مجهول على تصميم.</p></div>
+      <div class="goal reveal"><div class="ic">🏅</div><h3>نشارك أي إنجاز</h3><p>جايزة أو تغطية محلية أو عضو كسر رقم جديد، كلها حاجات تثبت إن فيه شغل ونتايج.</p></div>
+      <div class="goal reveal"><div class="ic">📸</div><h3>نظهر الأعضاء الحقيقيين</h3><p>صور وفيديوهات لناس بتتمرن ومبسوطة بتخلّي المتابع يشوف الجو بنفسه.</p></div>
+    </div>
+    <div class="example-mini reveal">
+      <div class="ttl">💡 مثال سريع</div>
+      <div class="tx">في ريل <b>«باقي 7 أماكن»</b>، نورّي لقطات للأعضاء الجداد اللي اشتركوا الأسبوع ده بموافقتهم، ونوضح عدد الأماكن المتبقية. لما الناس تشوف إن غيرها بيشترك، بتتحمس أكتر.</div>
+    </div>
+    <p class="small reveal" style="margin-top:16px">الخلاصة هنا: تجربة الأعضاء ونتايجهم بتقنع العميل من غير ما نحسسه إننا بنضغط عليه عشان يشترك.</p>
+  </div>
+</section>
+
+<!-- ============ مرحلة 5 — Reels ============ -->
+<section>
+  <div class="wrap">
+    <div class="head reveal"><span class="idx">05</span><span class="kicker">المرحلة الخامسة · الفيديوهات القصيرة</span></div>
+    <h2 class="sec-title reveal">الريلز — أسرع طريقة نوصل بيها لناس جديدة</h2>
+    <p class="sec-sub reveal">الريلز ممكن تظهر لناس مش متابعين الصفحة. عشان تنجح، لازم بدايتها تشد، ومحتواها يخلّي المشاهد يكمّل، وفي الآخر يعرف إحنا عايزينه يعمل إيه.</p>
+    <div class="bank">
+      <div class="bcard reveal"><div class="bt"><h4>"يوم أول مرة في الجيم"</h4><span class="fmt">😂 كوميدي</span></div><div class="hk">🪝 "تحس إنك بطل… وبعد 10 دقايق 😵"</div><div class="wy"><b>ليه الفكرة حلوة:</b> موقف أغلب الناس عاشته، فهيضحكوا ويبعتوا الفيديو لصحابهم.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>"تكمّل دقيقة بلانك مع الكابتن؟"</h4><span class="fmt">🔥 تحدي</span></div><div class="hk">🪝 عدّاد كبير يبدأ مع جملة "جاهز؟ يلا!"</div><div class="wy"><b>ليه الفكرة حلوة:</b> الناس بتحب التحدي، وهتذكر أصحابها في التعليقات عشان يجربوا.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>"الكارديو بياكل العضل؟"</h4><span class="fmt">🧠 تعليمي</span></div><div class="hk">🪝 "الكلام ده غلط… وهقولك ليه"</div><div class="wy"><b>ليه الفكرة حلوة:</b> بتجاوب على سؤال مشهور، والناس هتحفظ الفيديو أو تبعته لغيرها.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>"قبل ما الجيم يفتح"</h4><span class="fmt">🎬 كواليس</span></div><div class="hk">🪝 لقطات سريعة للصالة وهي فاضية وبتتجهز</div><div class="wy"><b>ليه الفكرة حلوة:</b> الناس بتحب تشوف المكان وهو بيتجهز والحاجات اللي مش بتشوفها عادة.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>"تغيير عضو خلال شهر"</h4><span class="fmt">📈 نتيجة</span></div><div class="hk">🪝 صورة قبل وبعد جنب بعض من أول الفيديو</div><div class="wy"><b>ليه الفكرة حلوة:</b> النتيجة الواضحة بتشد الانتباه وبتشجّع الشخص المتردد يبدأ.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>"سيزر يشارك في ترند"</h4><span class="fmt">⚡ ترند</span></div><div class="hk">🪝 نستخدم صوت منتشر ونحوّل فكرته لموقف جوّه الجيم</div><div class="wy"><b>ليه الفكرة حلوة:</b> استخدام الترند في وقته بيساعد الفيديو يوصل لعدد أكبر.</div></div>
+    </div>
+    <p class="small reveal" style="margin-top:18px">الخلاصة هنا: دي مجرد أمثلة، وتحت فيه أفكار أكتر. كل أسبوع هنختار المناسب، ونكرر النوع اللي يجيب نتيجة فعلًا.</p>
+  </div>
+</section>
+
+<!-- ============ مرحلة 6 — Personalization ============ -->
+<section>
+  <div class="wrap">
+    <div class="head reveal"><span class="idx">06</span><span class="kicker">المرحلة السادسة · التواصل الشخصي</span></div>
+    <h2 class="sec-title reveal">كل عضو يحس إننا واخدين بالنا منه</h2>
+    <p class="sec-sub reveal">المحتوى بيجيب ناس للجيم، لكن الاهتمام والمتابعة هما اللي يخلّوهم يكملوا ومايبطلوش.</p>
+    <div class="goals">
+      <div class="goal reveal"><div class="ic">💬</div><h3>رسالة للي غاب</h3><p>«وحشتنا يا بطل، تعالى نكمّل» — رسالة بسيطة للعضو اللي قطع بترجّعه أكتر من أي عرض.</p></div>
+      <div class="goal reveal"><div class="ic">🎯</div><h3>محتوى حسب الهدف</h3><p>اللي جاي يخس نكلّمه عن التخسيس، واللي عايز ضخامة نكلّمه عن الضخامة — مش رسالة واحدة للكل.</p></div>
+      <div class="goal reveal"><div class="ic">⚡</div><h3>نرد بسرعة وباهتمام</h3><p>نرد على الرسايل والتعليقات بكلام واضح وطبيعي، لأن ده أول انطباع عن معاملة الجيم.</p></div>
+      <div class="goal reveal"><div class="ic">🎉</div><h3>نفرح بإنجازاتهم</h3><p>لما عضو يكسر رقمه أو يلتزم شهر كامل، نشاركه فرحته ونكرّمه على الصفحة.</p></div>
+    </div>
+    <div class="example-mini reveal">
+      <div class="ttl">💡 مثال سريع</div>
+      <div class="tx"><b>«سؤال الأسبوع من الرسايل»</b>: ناخد أكتر سؤال بيتكرر في الرسايل الخاصة، والكابتن يرد عليه في فيديو بسيط. ده يشجّع ناس أكتر تسأل وتتواصل معانا.</div>
+    </div>
+    <p class="small reveal" style="margin-top:16px">الخلاصة هنا: العضو اللي يحس إنه معروف ومتقدّر بيكمل فترة أطول، وغالبًا بيشجّع صحابه ييجوا معاه.</p>
+  </div>
+</section>
+
+<!-- ============ مرحلة 7 — Referral ============ -->
+<section>
+  <div class="wrap">
+    <div class="head reveal"><span class="idx">07</span><span class="kicker">المرحلة السابعة · ترشيح الأصحاب</span></div>
+    <h2 class="sec-title reveal">نشجّع كل عضو يجيب صاحبه</h2>
+    <p class="sec-sub reveal">اللي بييجي عن طريق صاحبه بيكون مطمّن وواثق في المكان من قبل ما يدخل. هنحوّل ده لنظام واضح فيه فايدة للاتنين.</p>
+    <div class="goals">
+      <div class="goal reveal"><div class="ic">🎁</div><h3>مكافأة للعضو</h3><p>العضو اللي يجيب صاحبه ياخد خصم أو أيام مجانية أو هدية مناسبة.</p></div>
+      <div class="goal reveal"><div class="ic">🤝</div><h3>عرض للصاحب الجديد</h3><p>الصاحب الجديد ياخد عرض ترحيب أو أول حصة مجانية، عشان الاتنين يستفيدوا.</p></div>
+      <div class="goal reveal"><div class="ic">📣</div><h3>نشكرهم على الصفحة</h3><p>نذكر الأعضاء اللي جابوا صحابهم ونشكرهم، وده يشجّع غيرهم يعملوا نفس الحاجة.</p></div>
+    </div>
+    <div class="example-mini reveal">
+      <div class="ttl">💡 مثال سريع</div>
+      <div class="tx"><b>«هات صاحبك واتمرنوا ببلاش أسبوع»</b>: العضو ياخد أسبوع مجاني، وصاحبه ياخد أول حصة مجانًا. كسب للطرفين، ومجتمع بيكبر بنفسه.</div>
+    </div>
+    <p class="small reveal" style="margin-top:16px">الخلاصة هنا: الأعضاء المبسوطين أصلًا بيتكلموا عن الجيم. إحنا هنشجّعهم ونكافئهم عشان الموضوع يحصل بشكل مستمر.</p>
+  </div>
+</section>
+
+<!-- ============ إزاي بنبني كل قطعة ============ -->
+<section>
+  <div class="wrap">
+    <div class="head reveal"><span class="kicker">كل حاجة محسوبة</span></div>
+    <h2 class="sec-title reveal">كل بوست أو ريل ليه طريقة واضحة</h2>
+    <p class="sec-sub reveal">قبل ما ننزل أي محتوى، لازم نراجع 3 حاجات بسيطة:</p>
+    <div class="steps">
+      <div class="step reveal"><div class="n">1</div><div><h3>بداية تشد الانتباه</h3><p>أول جملة أو أول ثانيتين لازم يخلّوا الشخص يقف: سؤال مهم، رقم غريب أو لقطة تفتح فضوله.</p></div></div>
+      <div class="step reveal"><div class="n">2</div><div><h3>معلومة أو قصة تستاهل</h3><p>ندي المشاهد نصيحة مفيدة أو قصة أو موقف ممتع، عشان يحس إن الفيديو فاده فعلًا.</p></div></div>
+      <div class="step reveal"><div class="n">3</div><div><h3>نقوله يعمل إيه بعد كده</h3><p>في الآخر نطلب حاجة واحدة واضحة: يتابع، يحفظ، يكتب رأيه، يبعت لصاحبه أو يكلّمنا على واتساب.</p></div></div>
+    </div>
+    <div class="fw-example reveal">
+      <h4>🧩 مثال عملي: هل الكارديو بيضيّع العضل؟</h4>
+      <div class="fw-row"><b>1) البداية:</b> "الكلام ده غلط… وهقولك ليه."</div>
+      <div class="fw-row"><b>2) المعلومة:</b> الكابتن يشرح في 20-30 ثانية إن الكارديو المعتدل مش بيضيّع العضل، ويدي نصيحة سهلة تتطبق.</div>
+      <div class="fw-row"><b>3) المطلوب:</b> "لو سمعت الكلام ده قبل كده، اكتب لنا في التعليقات."</div>
+    </div>
+    <div class="fix reveal" style="margin-top:22px">✅ كده كل بوست أو ريل هينزل له هدف واضح، ومش هننشر لمجرد إن الصفحة لازم ينزل عليها حاجة.</div>
+  </div>
+</section>
+
+<!-- ============ خريطة 90 يوم ============ -->
+<section>
+  <div class="wrap">
+    <div class="head reveal"><span class="kicker">أول 90 يوم</span></div>
+    <h2 class="sec-title reveal">هنعمل إيه في أول 3 شهور؟</h2>
+    <p class="sec-sub reveal">دي صورة بسيطة للشغل من أول يوم لحد ما نبدأ نقيس النتايج ونطوّر المحتوى.</p>
+    <div class="timeline">
+      <div class="month reveal">
+        <div class="mh"><div class="mn">شهر<br>1</div><div class="mt">نجهّز الأساس</div></div>
+        <ul>
+          <li>نحدد أنواع المحتوى الخمسة وطريقة الكلام وشكل الصفحة</li>
+          <li>نجمّع آراء وقصص ونتايج من الأعضاء الحاليين</li>
+          <li>نبدأ الهاشتاج الخاص بسيزر</li>
+        </ul>
+      </div>
+      <div class="month reveal">
+        <div class="mh"><div class="mn">شهر<br>2</div><div class="mt">ننزل المحتوى بانتظام</div></div>
+        <ul>
+          <li>ننزل من 3 لـ5 بوستات وريلز متنوعة كل أسبوع</li>
+          <li>نعمل أول تحدي للأعضاء ومسابقة لأحسن فيديو</li>
+          <li>كل ريل يبقى له بداية تشد وطلب واضح في الآخر</li>
+        </ul>
+      </div>
+      <div class="month reveal">
+        <div class="mh"><div class="mn">شهر<br>3</div><div class="mt">نراجع ونطوّر</div></div>
+        <ul>
+          <li>نراجع كام شخص شاف وتفاعل وبعت وسأل عن الاشتراك</li>
+          <li>نكرر الأفكار اللي جابت نتيجة ونطوّرها</li>
+          <li>نوقف اللي ماجابش نتيجة ونجرب فكرة غيره</li>
+        </ul>
+      </div>
+    </div>
+    <p class="small reveal" style="margin-top:16px">الخلاصة هنا: الخطة مش جامدة. هنزوّد اللي ينجح، ونغيّر اللي ماينجحش، وقراراتنا هتبقى مبنية على الأرقام.</p>
+  </div>
+</section>
+
+<!-- ============ بنك الأفكار ============ -->
+<section>
+  <div class="wrap">
+    <div class="head reveal"><span class="kicker">بنك الأفكار</span></div>
+    <h2 class="sec-title reveal">أفكار جاهزة نقدر ننفّذها لسيزر</h2>
+    <p class="sec-sub reveal">دي مجموعة من أفكار كتير متقسمة حسب نوع المحتوى. كل أسبوع هنختار اللي يناسب الوقت، ومع كل فكرة فيه بداية مقترحة وسبب يخلي الناس تهتم بيها.</p>
+
+    <div class="cat-head reveal"><span class="cb">أ</span><h3>🏆 تحديات وتوثيق</h3><span class="ln"></span></div>
+    <div class="bank">
+      <div class="bcard reveal"><div class="bt"><h4>«خدنا 5 مبتدئين 30 يوم»</h4><span class="fmt">سلسلة</span></div><div class="hk">🪝 «5 ناس عمرهم ما دخلوا جيم… شوف هيحصلهم إيه»</div><div class="wy"><b>ليه الفكرة حلوة:</b> الناس هتحب تعرف النتيجة، فهترجع تتابع الحلقات اللي بعدها.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«100 ضغطة كل يوم لشهر»</h4><span class="fmt">ريل</span></div><div class="hk">🪝 «100 ضغطة كل يوم… الفرق هيصدمك»</div><div class="wy"><b>ليه الفكرة حلوة:</b> الناس هتتابع التغيير يوم بيوم وهتكتب توقعاتها في التعليقات.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«كابتن ضد كابتن — 60 ثانية»</h4><span class="fmt">ريل</span></div><div class="hk">🪝 «الخسران يغسل أجهزة الجيم 😂»</div><div class="wy"><b>ليه الفكرة حلوة:</b> منافسة خفيفة تبيّن شخصية الكباتن، وممكن نكررها كل أسبوع.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«اثبت أطول من الكابتن»</h4><span class="fmt">ستوري</span></div><div class="hk">🪝 «اللي يكسر رقم الكابتن في البلانك… شهر مجاني»</div><div class="wy"><b>ليه الفكرة حلوة:</b> الأعضاء هيشاركوا في التحدي ويصوّروا محاولاتهم بنفسهم.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«نفس الشخص. 90 يوم»</h4><span class="fmt">ريل</span></div><div class="hk">🪝 «نفس الشخص. 90 يوم. شوف للآخر 🔥»</div><div class="wy"><b>ليه الفكرة حلوة:</b> التغيير الواضح قبل وبعد بيشجّع أي شخص متردد يبدأ.</div></div>
+    </div>
+
+    <div class="cat-head reveal"><span class="cb">ب</span><h3>🎓 تعليمي وتصحيح أداء</h3><span class="ln"></span></div>
+    <div class="bank">
+      <div class="bcard reveal"><div class="bt"><h4>«عيادة سيزر» — نفهم سبب الوجع</h4><span class="fmt">سلسلة</span></div><div class="hk">🪝 «ركبتك بتقرقع وانت طالع السلم؟ السبب ممكن مايكونش من ركبتك»</div><div class="wy"><b>ليه الفكرة حلوة:</b> بتجاوب عن مشكلة الناس بتدور على حلها، وبتبيّن خبرة الكباتن.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«بطّل تعمل التمرين كده ❌»</h4><span class="fmt">ريل</span></div><div class="hk">🪝 «ناس كتير بتعمل السكوات غلط… وعلشان كده بتتوجع»</div><div class="wy"><b>ليه الفكرة حلوة:</b> المشاهد هيكمّل عشان يعرف هل هو بيعمل نفس الغلطة ولا لأ.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«خرافة ولا حقيقة؟»</h4><span class="fmt">ريل</span></div><div class="hk">🪝 «العرق بيخسّس؟ تعالى نعرف الحقيقة»</div><div class="wy"><b>ليه الفكرة حلوة:</b> السؤال مشهور والناس مختلفة عليه، فهتشارك رأيها وتبعت الفيديو لصحابها.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«5 أخطاء بتعطّل تخسيسك»</h4><span class="fmt">بوست صور</span></div><div class="hk">🪝 «بتاكل صح وبتتمرن… والميزان واقف؟»</div><div class="wy"><b>ليه الفكرة حلوة:</b> النصايح المتقسمة على صور سهلة تتقري وتتراجع، والناس هتحفظها عندها.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«مشغول؟ تمرين الـ20 دقيقة»</h4><span class="fmt">ريل</span></div><div class="hk">🪝 «معندكش غير 20 دقيقة؟ كفاية»</div><div class="wy"><b>ليه الفكرة حلوة:</b> بترد على عذر «مفيش وقت» وبتدي حل سهل يتعمل.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«سؤال الأسبوع من الرسايل»</h4><span class="fmt">ستوري</span></div><div class="hk">🪝 «جالنا السؤال ده 30 مرة الأسبوع ده»</div><div class="wy"><b>ليه الفكرة حلوة:</b> بتجاوب الناس وبتشجّعهم يبعتوا أسئلتهم ويتواصلوا مع الجيم.</div></div>
+    </div>
+
+    <div class="cat-head reveal"><span class="cb">ج</span><h3>😂 كوميدي وسكتشات</h3><span class="ln"></span></div>
+    <div class="bank">
+      <div class="bcard reveal"><div class="bt"><h4>الكابتن متنكّر كـ«عمّ كبير»</h4><span class="fmt">ريل</span></div><div class="hk">🪝 «عمّ كبير دخل يسأل عن الاشتراك… وبعدين مسك البار 😳»</div><div class="wy"><b>ليه الفكرة حلوة:</b> النهاية غير المتوقعة هتضحك الناس وتخلّيهم يكملوا الفيديو.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«أنواع الناس في الجيم»</h4><span class="fmt">ريل</span></div><div class="hk">🪝 «في كل جيم في مصر الـ6 دول موجودين 😂 — انت مين؟»</div><div class="wy"><b>ليه الفكرة حلوة:</b> كل واحد هيشوف نفسه أو صاحبه في شخصية، وهيذكره في التعليقات.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«أول يوم ليك في الجيم»</h4><span class="fmt">ريل</span></div><div class="hk">🪝 «مش عارف الجهاز ده بيتمسك منين 🙂»</div><div class="wy"><b>ليه الفكرة حلوة:</b> بتضحك اللي جرّب الموقف وبتطمن المبتدئ إنه مش لوحده.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«يوم الرجل: اللي متوقعه واللي بيحصل»</h4><span class="fmt">ريل</span></div><div class="hk">🪝 «خططت ليوم رجل أسطوري… والواقع كان كده 😭»</div><div class="wy"><b>ليه الفكرة حلوة:</b> موقف معروف لأي حد جرّب يوم الرجل، فهيوصل بسرعة للناس.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«ميم سيزر الأسبوعي»</h4><span class="fmt">ميم</span></div><div class="hk">🪝 «لما تيجي الجيم بعد العيد 🐑💀»</div><div class="wy"><b>ليه الفكرة حلوة:</b> سهل وسريع والناس بتحب تبعت الحاجات المضحكة لصحابها.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«قبل التمرين وبعده»</h4><span class="fmt">ريل</span></div><div class="hk">🪝 «جيت مخنوق… طلعت مبسوط ليه؟»</div><div class="wy"><b>ليه الفكرة حلوة:</b> بتوضح إن فايدة الجيم مش للجسم بس، لكن للمزاج كمان.</div></div>
+    </div>
+
+    <div class="cat-head reveal"><span class="cb">د</span><h3>🤝 مجتمع وكواليس</h3><span class="ln"></span></div>
+    <div class="bank">
+      <div class="bcard reveal"><div class="bt"><h4>«يوم في حياة كابتن سيزر»</h4><span class="fmt">ريل</span></div><div class="hk">🪝 «الكابتن بيعمل إيه من 6 الصبح لـ12 بليل؟»</div><div class="wy"><b>ليه الفكرة حلوة:</b> الناس هتعرف الكابتن كشخص، وده يقربهم منه ومن المكان.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«جولة سيزر في 60 ثانية»</h4><span class="fmt">ريل</span></div><div class="hk">🪝 «لسه محتار تشترك فين؟ خد جولة وانت قاعد»</div><div class="wy"><b>ليه الفكرة حلوة:</b> اللي متردد هيشوف المكان والأجهزة قبل ما يقرر يزور الجيم.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«لحظة كسر الرقم الشخصي»</h4><span class="fmt">ريل</span></div><div class="hk">🪝 «أول 100 كيلو في حياته… وردّة فعل الجيم 🥹»</div><div class="wy"><b>ليه الفكرة حلوة:</b> فرحة العضو وتشجيع اللي حواليه بيورّوا روح عيلة سيزر.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«نجم الأسبوع في سيزر ⭐»</h4><span class="fmt">بوست</span></div><div class="hk">🪝 «الراجل ده جه 26 يوم من 30… قولوله كلمة 👏»</div><div class="wy"><b>ليه الفكرة حلوة:</b> التكريم يفرّح العضو ويشجّع الباقيين يلتزموا زيه.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«قبل ما الباب يفتح»</h4><span class="fmt">ستوري</span></div><div class="hk">🪝 «الجيم بيتجهزلك إزاي قبل ما توصل؟»</div><div class="wy"><b>ليه الفكرة حلوة:</b> بتورّي النظافة والتجهيز والاهتمام بالمكان بشكل عملي.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«سؤال جوّه سيزر»</h4><span class="fmt">ريل</span></div><div class="hk">🪝 «سألنا الأعضاء: إيه أصعب يوم في الأسبوع؟»</div><div class="wy"><b>ليه الفكرة حلوة:</b> بتظهر شخصيات الأعضاء وجو الجيم الحقيقي.</div></div>
+    </div>
+
+    <div class="cat-head reveal"><span class="cb">هـ</span><h3>👩 محتوى السيدات</h3><span class="ln"></span></div>
+    <div class="bank">
+      <div class="bcard reveal"><div class="bt"><h4>«تمرين للمتكسفة»</h4><span class="fmt">ريل</span></div><div class="hk">🪝 «بتتكسفي تتمرني قدام الناس؟ التمرين ده كله في ركن واحد»</div><div class="wy"><b>ليه الفكرة حلوة:</b> بتقدم حل بسيط لمشكلة بتواجه بنات وستات كتير.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«جولة قسم السيدات»</h4><span class="fmt">ريل</span></div><div class="hk">🪝 «جولة كاملة علشان تيجي وانتي عارفة كل حاجة»</div><div class="wy"><b>ليه الفكرة حلوة:</b> الجولة هتجاوب على الأسئلة وتقلل القلق قبل أول زيارة.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«بدأت بعد الخمسين»</h4><span class="fmt">ريل</span></div><div class="hk">🪝 «بدأت وعندها 52… ودلوقتي أقوى وأنشط 🔥»</div><div class="wy"><b>ليه الفكرة حلوة:</b> بتثبت إن البداية ملهاش سن، وبتشجّع اللي فاكر إن الوقت فات.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«الحديد هيضخّمني؟»</h4><span class="fmt">بوست صور</span></div><div class="hk">🪝 «هل تمارين الحديد فعلًا بتضخّم جسم البنات؟»</div><div class="wy"><b>ليه الفكرة حلوة:</b> بتصحح فكرة غلط مانعة بنات كتير من تمارين الحديد.</div></div>
+    </div>
+
+    <div class="cat-head reveal"><span class="cb">و</span><h3>🍳 أكل وتغذية</h3><span class="ln"></span></div>
+    <div class="bank">
+      <div class="bcard reveal"><div class="bt"><h4>«بياكل إيه في اليوم؟»</h4><span class="fmt">ريل</span></div><div class="hk">🪝 «نزل 15 كيلو ولسه بياكل كشري 👀»</div><div class="wy"><b>ليه الفكرة حلوة:</b> بتشد الفضول وبتوضح إن الأكل الصحي مش معناه الحرمان.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«وجبة بعد التمرين بـ50 جنيه»</h4><span class="fmt">ريل</span></div><div class="hk">🪝 «وجبة فيها 40 جرام بروتين بـ50 جنيه»</div><div class="wy"><b>ليه الفكرة حلوة:</b> وجبة مفيدة وسعرها واضح، فناس كتير هتحفظها وتجربها.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«بتطلب دليفري؟ اطلب صح»</h4><span class="fmt">بوست صور</span></div><div class="hk">🪝 «ينفع شاورما وانت بتخس؟ ينفع… لو طلبتها كده»</div><div class="wy"><b>ليه الفكرة حلوة:</b> بتدي حل واقعي ينفع الناس تعيش عليه بدل نظام صعب ومؤقت.</div></div>
+    </div>
+
+    <div class="cat-head reveal"><span class="cb">ز</span><h3>🔥 تحفيز وقصص</h3><span class="ln"></span></div>
+    <div class="bank">
+      <div class="bcard reveal"><div class="bt"><h4>«كلمة الكابتن» — فيديو تحفيزي</h4><span class="fmt">ريل</span></div><div class="hk">🪝 «مش ناقصك حماس… ناقصك تبدأ 🔊»</div><div class="wy"><b>ليه الفكرة حلوة:</b> الكلام البسيط بصوت كابتن من سيزر بيبقى قريب من الناس ويدفعهم يبدأوا.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«من صفر… لبطل» (بيج رامي)</h4><span class="fmt">بوست</span></div><div class="hk">🪝 «قصة بطل مصري بدأ من الصفر ووصل للعالمية»</div><div class="wy"><b>ليه الفكرة حلوة:</b> قصة نجاح مصرية معروفة بتشجّع الناس وتحسسهم إن البداية الصغيرة ممكن تكبر.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«سبت الجيم 6 شهور… ورجعت»</h4><span class="fmt">ريل</span></div><div class="hk">🪝 «أصعب يوم مش أول يوم… هو يوم الرجوع»</div><div class="wy"><b>ليه الفكرة حلوة:</b> بتكلم ناس كتير عايزة ترجع بس مكسوفة أو مش عارفة تبدأ منين.</div></div>
+    </div>
+
+    <div class="cat-head reveal"><span class="cb">ح</span><h3>🎯 تفاعلي وترويجي ذكي</h3><span class="ln"></span></div>
+    <div class="bank">
+      <div class="bcard reveal"><div class="bt"><h4>«اختار فريقك: كارديو 🆚 حديد»</h4><span class="fmt">بوست</span></div><div class="hk">🪝 «انت فريق الكارديو ولا الحديد؟ وليه؟»</div><div class="wy"><b>ليه الفكرة حلوة:</b> الاختيار بين فريقين سهل وبيشجّع ناس كتير تكتب رأيها.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«خمّن الوزن»</h4><span class="fmt">ستوري</span></div><div class="hk">🪝 «البار ده عليه كام كيلو؟ أقرب إجابة ليها مفاجأة 🎁»</div><div class="wy"><b>ليه الفكرة حلوة:</b> لعبة بسيطة نقدر نكررها، والناس هتستنى السؤال الجديد.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«انتو اللي تختاروا الحصة»</h4><span class="fmt">ستوري</span></div><div class="hk">🪝 «حصة السبت: تمارين قوية ولا بوكس؟ صوّتوا وإحنا ننفّذ»</div><div class="wy"><b>ليه الفكرة حلوة:</b> لما الأعضاء يختاروا الحصة بنفسهم، فرص حضورهم بتزيد.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«#لحظتي_في_سيزر»</h4><span class="fmt">ريل</span></div><div class="hk">🪝 «صوّر أحلى لحظة ليك… وأحسن فيديو ياخد شهر ببلاش»</div><div class="wy"><b>ليه الفكرة حلوة:</b> الأعضاء هيصوّروا لحظاتهم، وإحنا هنكسب محتوى حقيقي من جوّه الجيم.</div></div>
+      <div class="bcard reveal"><div class="bt"><h4>«باقي 7 أماكن»</h4><span class="fmt">ريل</span></div><div class="hk">🪝 «هنوريك مين اشترك النهاردة، وفاضل كام مكان 👀»</div><div class="wy"><b>ليه الفكرة حلوة:</b> مشاهدة ناس اشتركت فعلًا تطمّن المتردد، وعدد الأماكن المحدود يشجّعه يقرر أسرع.</div></div>
+    </div>
+
+    <p class="small reveal" style="margin-top:22px">الخلاصة هنا: الأفكار دي مجرد بداية. هنضيف أفكار جديدة حسب المناسبات والمواسم زي رمضان والعيد والصيف والامتحانات، عشان كل أسبوع يبقى عندنا حاجة مناسبة ننفّذها.</p>
+  </div>
+</section>
+
+<!-- ============ DIVIDER ============ -->
+<section style="padding:28px 0">
+  <div class="wrap">
+    <div class="divider reveal"><span>👇 تفاصيل وإضافات أكتر</span></div>
+  </div>
+</section>
+
+<!-- ============ الفرق تصميم vs تسويق ============ -->
+<section>
+  <div class="wrap">
+    <div class="head reveal"><span class="kicker">الشكل لوحده مش كفاية</span></div>
+    <h2 class="sec-title reveal">إيه الفرق بين بوست شكله حلو وبوست يجيب نتيجة؟</h2>
+    <p class="sec-sub reveal">ممكن بوست شكله ممتاز والناس تعدّيه، وممكن بوست بسيط يخليهم يقفوا ويسألوا عن الاشتراك.</p>
+
+    <div class="intro-compare reveal">
+      الشكل الحلو لوحده ممكن <b>مايجيبش أي اشتراك</b> 😴<br>
+      لكن فكرة قوية متقدّمة بشكل نضيف ممكن <b>تشد الناس وتخلّيهم يتفاعلوا ويسألوا</b> 🔥
+    </div>
+
+    <p class="compare-note reveal">هدفنا <b>أكبر من كده بكتير</b>، بس ده مثال بسيط جدًا يوضّح الفرق.</p>
+
+    <div class="compare reveal">
+      <div class="vs">VS</div>
+
+      <!-- BAD -->
+      <div class="col bad">
+        <div class="col-head"><span>🎨 شكله حلو… بس مفيش هدف</span><span class="badge muted">شكل بس</span></div>
+        <div class="col-body">
+          <div class="shot">
+            <img src="cezar-bad-post.jpg" alt="بوست شكله احترافي بس تفاعله ضعيف"
+                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"/>
+            <div class="shot-ph" style="display:none">
+              <span class="cam">📷</span>
+              [صورة بوست تصميمه حلو بس تفاعله ضعيف]
+              <small>احفظ بوست زي «راحتك النفسية أساس تمرينك» باسم<br><b style="color:#8DC63F">cezar-bad-post.jpg</b><br>جنب الملف عشان يظهر هنا</small>
+            </div>
+          </div>
+          <div class="eng bad">
+            <div class="lbl">النتيجة اللي حصلت فعلًا:</div>
+            <div class="row">
+              <span class="pill">❤️ لايكات: <b>2</b></span>
+              <span class="pill">👁️ مشاهدات: <b>832</b></span>
+              <span class="pill">💬 كومنتات: <b>0</b></span>
+            </div>
+          </div>
+          <div class="cmt">الصورة شكلها محترم، لكن مفيش فيها فكرة تفتح الفضول أو سبب يخلّي الناس تتفاعل؛ فكانت النتيجة مشاهدات محدودة وتفاعل ضعيف.</div>
+        </div>
+      </div>
+
+      <!-- GOOD -->
+      <div class="col good">
+        <div class="col-head"><span>🧠 شكل بسيط… وفكرة تشد</span><span class="badge win">ده اللي يجيب نتيجة</span></div>
+        <div class="col-body">
+          <div class="shot">
+            <img src="cezar-hook-post.png" alt="بوست هوك — 80% بيسيبوا الجيم في أول شهر"
+                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"/>
+            <div class="shot-ph" style="display:none">
+              <span class="cam">🧠</span>
+              [صورة البوست — هوك ومعلومة]
+              <small>احفظ الصورة المرفقة باسم<br><b style="color:#8DC63F">cezar-hook-post.png</b><br>جنب الملف عشان تظهر هنا</small>
+            </div>
+          </div>
+          <div class="eng good">
+            <div class="lbl">النتيجة في المثال الإيجابي:</div>
+            <div class="row">
+              <span class="pill"><b>❤️ لايكات: 500</b> <span class="up">↑</span></span>
+              <span class="pill"><b>👁️ مشاهدات: 90 ألف</b> <span class="up">↑</span></span>
+              <span class="pill"><b>💬 كومنتات: 15</b> <span class="up">↑</span></span>
+            </div>
+          </div>
+          <div class="cmt">الصورة بدأت بـ<b>رقم يفتح الفضول</b>: «80% بيسيبوا الجيم في أول شهر». ده يخلّي الشخص يقف ويقرأ ويحفظ البوست أو يبعته لغيره، فيزيد الوصول والتفاعل.</div>
+        </div>
+      </div>
+    </div>
+    <p class="small reveal" style="margin-top:18px">الخلاصة هنا: الشكل مهم، لكن لازم يخدم فكرة مفيدة. المطلوب إننا نجمع بين فكرة تشد وتصميم نضيف.</p>
+  </div>
+</section>
+
+<!-- ============ المشاكل الحالية ============ -->
+<section>
+  <div class="wrap">
+    <div class="head reveal"><span class="kicker">ملاحظات على صفحات سيزر</span></div>
+    <h2 class="sec-title reveal">راجعت الصفحات الحالية… ودي أهم الحاجات اللي محتاجة تتحسن</h2>
+    <p class="sec-sub reveal">دي مش انتقادات لمجرد الانتقاد. دي نقاط واضحة هنشتغل عليها عشان المحتوى يجيب نتيجة أحسن.</p>
+    <div class="weak">
+      <div class="witem reveal"><b>✕ البوستات شكلها حلو… بس مش بتطلب خطوة واضحة</b><span>بعد ما الشخص يشوف البوست، مش بيبقى عارف يعمل إيه: يعلّق، يحفظ، يبعت رسالة ولا يسأل عن الاشتراك.</span></div>
+      <div class="witem reveal"><b>✕ الكلام مركز على الجيم أكتر من العميل</b><span>جملة زي «أفضل وأقوى جيم» بتتكلم عن سيزر، لكن العميل عايز يعرف: «أنا هستفيد إيه وهتحلولي مشكلة إيه؟».</span></div>
+      <div class="witem reveal"><b>✕ تصميمات كتير… وصور حقيقية قليلة</b><span>الصفحة فيها بوسترات أكتر من صور الناس. ظهور <b>الأعضاء والكباتن والتمرين الحقيقي</b> هيخلّي المحتوى أقرب وأصدق.</span></div>
+      <div class="witem reveal"><b>✕ العروض والخصومات واخدة مساحة كبيرة</b><span>لو أغلب البوستات بتقول «خصم» و«اشترك»، الناس هتتعود تتجاهلها. لازم العروض تيجي وسط محتوى بيفيدهم.</span></div>
+      <div class="witem reveal"><b>✕ طريقة الكلام مش ثابتة</b><span>مرة بنكتب Cezar ومرة سيزر، ومفيش جملة ثابتة نطلب بيها من الناس تتواصل، زي: ابعت كلمة «جرّب».</span></div>
+      <div class="witem reveal"><b>✕ الريلز محتاجة توصل لناس أكتر</b><span>المشاهدات بتقف بعد عدد محدود، فمحتاجين بدايات أقوى وأفكار تشجّع الناس تكمل وتشارك الفيديو.</span></div>
+    </div>
+    <div class="fix reveal">✅ كل نقطة من دول ليها خطوات واضحة في الخطة اللي فوق، وهنعالجها واحدة واحدة ونراجع النتيجة.</div>
+  </div>
+</section>
+
+<!-- ============ Personal Branding ============ -->
+<section>
+  <div class="wrap">
+    <div class="head reveal"><span class="kicker">يعني إيه هوية سيزر؟</span></div>
+    <h2 class="sec-title reveal">نخلّي الناس تعرف شخصية سيزر وتثق فيها</h2>
+    <p class="sec-sub reveal">ببساطة، عايزين سيزر يبقى معروف ومميز، مش مجرد اسم جيم:</p>
+    <div class="pb reveal">
+      <div class="q">«الناس بترتاح للمكان اللي تعرفه وتحس إن ليه شخصية واضحة.»</div>
+      <p>هنخلّي سيزر معروف بروح ثابتة: فكرة المحارب، الكباتن، جو المكان وطريقة الكلام. مع الوقت الناس هتعرف المحتوى من أول ما تشوفه، وهتحس إنها عارفة المكان <b>قبل</b> ما تزوره.</p>
+      <div class="ex">🎯 <b>مثال بسيط:</b> ساعات عضو يغيّر الجيم عشان كابتن بيحبه مشي. هدفنا إن نفس الثقة والارتباط يبقوا باسم «سيزر» كله، مش بشخص واحد بس.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ المكاسب ============ -->
+<section>
+  <div class="wrap">
+    <div class="head reveal"><span class="kicker">النتيجة اللي هتشوفها</span></div>
+    <h2 class="sec-title reveal">لما النظام ده كله يشتغل… بتكسب إيه؟</h2>
+    <p class="sec-sub reveal">الهدف مش مجرد لايكات ومشاهدات. الهدف إن التأثير يظهر في الرسايل والزيارات والاشتراكات.</p>
+    <div class="benefits">
+      <div class="ben reveal"><span class="e">👀</span><h3>ناس جديدة تعرف سيزر</h3><p>المحتوى يوصل لأشخاص مكانوش يعرفوا الجيم قبل كده.</p></div>
+      <div class="ben reveal"><span class="e">💳</span><h3>استفسارات واشتراكات أكتر</h3><p>لما الناس تعرف المكان وتثق فيه، عدد اللي بيسألوا ويشتركوا يزيد.</p></div>
+      <div class="ben reveal"><span class="e">📍</span><h3>اسم معروف في المنطقة</h3><p>سيزر يبقى من أول الأسماء اللي تيجي في دماغ أي حد بيدور على جيم.</p></div>
+      <div class="ben reveal"><span class="e">🤝</span><h3>ثقة قبل الزيارة</h3><p>العميل يشوف المكان والنتايج والأعضاء، فييجي وهو مطمّن أكتر.</p></div>
+      <div class="ben reveal"><span class="e">📈</span><h3>قيمة أقوى للاسم</h3><p>الاسم المعروف والموثوق مايحتاجش ينافس بالخصم والسعر طول الوقت.</p></div>
+      <div class="ben reveal"><span class="e">🏆</span><h3>فرق واضح عن المنافسين</h3><p>الناس تختار سيزر بسبب الثقة والتجربة، مش لمجرد إنه الأرخص.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ أنا بعمل إيه ============ -->
+<section>
+  <div class="wrap">
+    <div class="head reveal"><span class="kicker">أنا مسؤول عن إيه</span></div>
+    <h2 class="sec-title reveal">شغلتي إني أخلي المحتوى يوصل ويجيب نتيجة</h2>
+    <p class="sec-sub reveal">أنا مسؤول عن تجهيز المحتوى من أول الفكرة لحد مراجعة نتيجته:</p>
+    <div class="chips">
+      <span class="chip reveal"><span class="d"></span> خطة المحتوى الشهرية</span>
+      <span class="chip reveal"><span class="d"></span> أفكار تشد الناس</span>
+      <span class="chip reveal"><span class="d"></span> كتابة كلام الريلز</span>
+      <span class="chip reveal"><span class="d"></span> كتابة البوستات والبدايات</span>
+      <span class="chip reveal"><span class="d"></span> تثبيت طريقة كلام سيزر</span>
+      <span class="chip reveal"><span class="d"></span> اختيار الترند والوقت المناسب</span>
+      <span class="chip reveal"><span class="d"></span> مراجعة النتايج وتطوير الشغل</span>
+    </div>
+    <p class="small reveal" style="margin-top:16px">الخلاصة هنا: التصميم مهم، لكن الفكرة هي اللي بتخلّي الشخص يقف ويقرأ ويتفاعل. دوري إني أظبط الاتنين مع بعض.</p>
+  </div>
+</section>
+
+<!-- ============ الفريق ============ -->
+<section>
+  <div class="wrap">
+    <div class="head reveal"><span class="kicker">نقطة لازم تكون واضحة</span></div>
+    <h2 class="sec-title reveal">في بعض الشغل الكبير هنحتاج ناس متخصصة</h2>
+    <div class="team-box reveal">
+      <div class="lead-line">أنا هجهّز الخطة والأفكار والكلام، لكن بعض الفيديوهات المهمة هتحتاج تصوير ومونتاج على مستوى أعلى.</div>
+      <p>وقت الحملات الكبيرة أو ضغط الشغل، ممكن نستعين بـ:</p>
+      <div class="team-grid">
+        <div class="tcard"><span class="e">🎥</span><h3>مصوّر</h3><p>عشان نصوّر الحملات والفيديوهات المهمة بجودة عالية.</p></div>
+        <div class="tcard"><span class="e">✂️</span><h3>متخصص مونتاج</h3><p>يرتب اللقطات ويطلع الفيديو سريع ومشدود من أوله لآخره.</p></div>
+        <div class="tcard"><span class="e">🎨</span><h3>مصمّم</h3><p>يساعد وقت ضغط الشغل عشان نحافظ على الجودة ومواعيد النشر.</p></div>
+      </div>
+      <div class="team-note">⚡ الاستعانة بمتخصصين مش هتكون في كل محتوى. هنعملها بس لما يكون الفيديو مهم أو الشغل كتير، عشان الجودة ماتقلش والتنفيذ مايتأخرش.</div>
+    </div>
+    <p class="small reveal" style="margin-top:14px">الخلاصة هنا: المحتوى اليومي مش محتاج فريق كبير. المتخصصين هنحتاجهم بس في الحملات والفيديوهات اللي تستاهل إنتاج أقوى.</p>
+  </div>
+</section>
+
+<!-- ============ الخلاصة ============ -->
+<section>
+  <div class="wrap">
+    <div class="conclusion reveal">
+      <span class="kicker">الخلاصة</span>
+      <h2>هدفي <span class="green">نتيجة واضحة</span>… مش مجرد شكل حلو</h2>
+      <p>هنقيس نجاح الشغل بأسئلة بسيطة: <b>وصلنا لناس جديدة؟ بعتوا وسألوا؟ زادت الزيارات والاشتراكات؟</b></p>
+      <p>هشتغل معاك خطوة بخطوة، ونراجع النتايج باستمرار، ونطوّر المحتوى لحد ما اسم سيزر يبقى أقوى وأوضح في بني سويف.</p>
+      <span class="stamp">يلا نبني اسم سيزر… جوّاك محارب 🛡️</span>
+      <div class="sign"><b>Ahmed Shiref | احمد شريف</b></div>
+    </div>
+  </div>
+</section>
+
+<footer>سيزر جيم — بني سويف · الخطة والنظام اللي هنمشي عليه</footer>
+
+<script>
+  // progress bar
+  var bar=document.getElementById('bar');
+  addEventListener('scroll',function(){var h=document.documentElement;
+    bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';},{passive:true});
+  // reveal on scroll
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+</script>
+</body>
+</html>
